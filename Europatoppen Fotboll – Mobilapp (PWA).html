@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Europatoppen Fotboll – Live &amp; Spelschema</title>
+
+  <!-- PWA & Mobil-metataggar för Android & iOS -->
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fotboll Live">
+  <meta name="application-name" content="Europatoppen">
+  <meta name="description" content="Live-resultat och spelschema för Premier League, La Liga, Serie A, Bundesliga, Ligue 1 och Champions League i svensk tid.">
+
+  <!-- Dynamiska ikoner och Web App Manifest fylls i direkt vid laddning -->
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="">
+  <link id="faviconIcon" rel="icon" type="image/svg+xml" href="">
+  <link id="pwaManifest" rel="manifest" href="">
+
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-hover: #eff6ff;
+      --header-bg: #0f172a;
+      --header-text: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #1d4ed8;
+      --accent-light: #3b82f6;
+      --accent-soft: #dbeafe;
+      --live-bg: #f0fdf4;
+      --live-border: #86efac;
+      --live-text: #15803d;
+      --live-badge: #16a34a;
+      --star-active: #f59e0b;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.12);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      overscroll-behavior-y: contain;
+      background-color: var(--header-bg);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: calc(1.5rem + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ---------- Fast mobilapp-header (Top App Bar) ---------- */
+    .top-app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: var(--header-text);
+      padding-top: calc(0.75rem + var(--safe-top));
+      padding-bottom: 0.85rem;
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .top-bar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subtitle {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 0.75rem;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .icon-btn.install-cta {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    .icon-btn.hidden {
+      display: none;
+    }
+
+    .spin-icon {
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+
+    .spinning {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ---------- Huvudcontainer ---------- */
+    .app {
+      max-width: 960px;
+      width: 100%;
+      padding: 1rem 1rem 0;
+    }
+
+    @media (min-width: 720px) {
+      .app {
+        margin-top: 1.25rem;
+        background: var(--surface);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        padding: 1.6rem 2rem 1.8rem;
+      }
+    }
+
+    /* ---------- Installationsbanner ---------- */
+    .install-banner {
+      display: none;
+      margin-bottom: 0.9rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 24px -8px rgba(29, 78, 216, 0.45);
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .install-banner.visible {
+      display: flex;
+    }
+
+    .install-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .install-banner-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .install-banner-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .install-banner-sub {
+      font-size: 0.76rem;
+      color: #dbeafe;
+      margin-top: 0.1rem;
+    }
+
+    .install-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .banner-install-btn {
+      appearance: none;
+      border: none;
+      background: #ffffff;
+      color: #1e3a8a;
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 40px;
+      padding: 0 0.9rem;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .banner-close-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* ---------- Statusbanner ---------- */
+    .source-banner {
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .source-banner.live-api {
+      background: var(--live-bg);
+      border-color: var(--live-border);
+      color: var(--live-text);
+    }
+
+    .date-header-row {
+      margin-top: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      text-transform: capitalize;
+    }
+
+    .summary-text {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Dagväljare ---------- */
+    .controls-bar {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.45rem;
+      background: var(--surface);
+      padding: 0.35rem;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    @media (min-width: 720px) {
+      .day-tabs {
+        background: var(--surface-soft);
+        box-shadow: none;
+      }
+    }
+
+    .day-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-md);
+      min-height: 58px;
+      padding: 0.5rem 0.45rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.08rem;
+      color: var(--text-muted);
+    }
+
+    .day-tab.active {
+      background: var(--accent-soft);
+      color: var(--text);
+      border-color: #93c5fd;
+    }
+
+    @media (min-width: 720px) {
+      .day-tab {
+        text-align: left;
+        align-items: flex-start;
+        padding: 0.6rem 0.75rem;
+      }
+      .day-tab.active {
+        background: #ffffff;
+        box-shadow: 0 4px 12px -4px rgba(29, 78, 216, 0.18);
+      }
+    }
+
+    .day-tab-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .day-tab-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: capitalize;
+    }
+
+    .day-tab-sub {
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+    }
+
+    /* ---------- Horisontellt skrollbara ligafilter & sök ---------- */
+    .filter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    @media (min-width: 720px) {
+      .filter-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .league-filters {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding-bottom: 0.2rem;
+      margin: 0 -1rem;
+      padding-left: 1rem;
+      padding-right: 1rem;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .league-filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 720px) {
+      .league-filters {
+        margin: 0;
+        padding: 0;
+        flex-wrap: wrap;
+      }
+    }
+
+    .league-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 0 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .league-btn:active {
+      transform: scale(0.97);
+    }
+
+    .league-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+    }
+
+    .search-input {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      min-height: 44px;
+      padding: 0 1rem;
+      border-radius: 999px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    @media (min-width: 720px) {
+      .search-input {
+        width: 240px;
+        background: var(--surface-soft);
+        font-size: 0.85rem;
+      }
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    /* ---------- Liga-sektion & Matchkort ---------- */
+    #schemaContainer {
+      margin-top: 1.15rem;
+    }
+
+    .liga {
+      margin-bottom: 1.5rem;
+    }
+
+    .liga-rubrik {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.65rem;
+      padding-left: 0.65rem;
+      border-left: 4px solid var(--accent);
+    }
+
+    .liga-omgang {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      margin-left: auto;
+    }
+
+    .match-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .match {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 0.75rem 0.85rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    @media (min-width: 720px) {
+      .match {
+        background: var(--surface-soft);
+        box-shadow: none;
+        border-radius: var(--radius-md);
+      }
+      .match:hover {
+        background: var(--surface-hover);
+        border-color: #bfdbfe;
+      }
+    }
+
+    .fav-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      min-width: 44px;
+      min-height: 44px;
+      margin: -0.35rem 0 -0.35rem -0.45rem;
+      border-radius: 12px;
+      font-size: 1.25rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .fav-btn:active {
+      transform: scale(1.2);
+    }
+
+    .fav-btn.is-fav {
+      color: var(--star-active);
+      text-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .tid {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--accent);
+      width: 48px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lag {
+      flex: 1;
+      font-size: 0.94rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .hemma {
+      font-weight: 700;
+    }
+
+    .borta {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .vs {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+      background: #e2e8f0;
+      padding: 0.08rem 0.48rem;
+      border-radius: 999px;
+    }
+
+    .resultat {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      padding: 0.12rem 0.55rem;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Matchstatus ---------- */
+    .match.live {
+      background: var(--live-bg);
+      border-color: var(--live-border);
+      box-shadow: 0 4px 14px -6px rgba(22, 163, 74, 0.25);
+    }
+
+    .match.live .tid {
+      color: var(--live-text);
+    }
+
+    .match.slut {
+      opacity: 0.84;
+    }
+
+    .status-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .status-badge.live-badge {
+      background: var(--live-badge);
+      color: #ffffff;
+    }
+
+    .status-badge.live-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: pulse 1.5s infinite;
+    }
+
+    .status-badge.slut-badge {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .status-badge.kommande-badge {
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #dbeafe;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 700;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+      100% { transform: scale(0.9); opacity: 1; }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.25rem 1rem;
+      color: var(--text-subtle);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      font-size: 0.9rem;
+    }
+
+    /* ---------- iOS / Android Installationsguide-Modal ---------- */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      align-items: flex-end;
+      justify-content: center;
+      padding: 1rem;
+      padding-bottom: calc(1rem + var(--safe-bottom));
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 1.4rem;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.35);
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-close {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .guide-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .guide-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.75rem 0.9rem;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .modal-ok-btn {
+      appearance: none;
+      border: none;
+      width: 100%;
+      min-height: 48px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    @media (max-width: 550px) {
+      .match {
+        flex-wrap: wrap;
+        gap: 0.3rem 0.5rem;
+      }
+      .tid {
+        width: auto;
+        font-size: 0.84rem;
+      }
+      .lag {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fast topp-header med säkerhetsmarginal för notch/Dynamic Island -->
+  <header class="top-app-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <div class="logo-badge" aria-hidden="true">⚽</div>
+        <div class="brand-text">
+          <h1>Europatoppen Fotboll</h1>
+          <div class="subtitle">
+            <span id="klocka">Svensk tid: –</span>
+            <span id="offlineBadge" style="display:none; color:#fbbf24; font-weight:700;">• Offline</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="headerInstallBtn" class="icon-btn install-cta" aria-label="Installera app">
+          📲 <span>Installera</span>
+        </button>
+        <button type="button" id="refreshBtn" class="icon-btn" aria-label="Uppdatera matcher">
+          <span id="refreshIcon" class="spin-icon">↻</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- Diskret installationsbanner -->
+    <section class="install-banner" id="installBanner" aria-label="Installera mobilapp">
+      <div class="install-banner-info">
+        <div class="install-banner-icon" aria-hidden="true">📱</div>
+        <div>
+          <div class="install-banner-title">Installera som app på mobilen</div>
+          <div class="install-banner-sub">Snabb åtkomst från hemskärmen &amp; offline-stöd</div>
+        </div>
+      </div>
+      <div class="install-banner-actions">
+        <button type="button" id="bannerInstallBtn" class="banner-install-btn">Installera</button>
+        <button type="button" id="bannerDismissBtn" class="banner-close-btn" aria-label="Stäng banner">✕</button>
+      </div>
+    </section>
+
+    <div class="source-banner" id="sourceBanner">
+      <span id="sourceBannerText">Ansluter till ESPN:s matchdata…</span>
+    </div>
+
+    <div class="date-header-row">
+      <div class="datum pill" id="datumVisning">–</div>
+      <div class="summary-text" id="summaryText">–</div>
+    </div>
+
+    <section class="controls-bar" aria-label="Dag- och ligafilter">
+      <div class="day-tabs" id="dayTabs" role="tablist" aria-label="Välj dag"></div>
+
+      <div class="filter-row">
+        <div class="league-filters" id="leagueFilters" role="group" aria-label="Filtrera liga"></div>
+        <input
+          type="search"
+          id="teamSearch"
+          class="search-input"
+          placeholder="Sök lag (t.ex. Arsenal, Real Madrid)..."
+          aria-label="Sök lag"
+        />
+      </div>
+    </section>
+
+    <main id="schemaContainer" aria-live="polite"></main>
+
+    <footer>
+      <span>Alla tider i svensk tid (Europe/Stockholm)</span>
+      <span id="lastUpdatedText">Uppdateras varje minut</span>
+    </footer>
+  </div>
+
+  <!-- Installationsguide-modal för iOS / Safari eller manuell installation -->
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="installModalTitle">Lägg till på hemskärmen</h2>
+        <button type="button" id="closeModalBtn" class="modal-close" aria-label="Stäng">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-muted);" id="modalIntroText">
+        Installera <strong>Europatoppen</strong> som en riktig app på din mobil för helskärmsläge och snabb start:
+      </p>
+      <div class="guide-steps" id="guideSteps"></div>
+      <button type="button" id="modalOkBtn" class="modal-ok-btn">Jag förstår</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+         1. PWA SETUP: Dynamisk SVG-ikon, Web App Manifest & Service Worker
+         ===================================================================== */
+      function setupPWA() {
+        const appIconSvg = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="50%" stop-color="#1d4ed8"/>
+                <stop offset="100%" stop-color="#0ea5e9"/>
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+            <circle cx="256" cy="256" r="146" fill="#ffffff"/>
+            <polygon points="256,168 318,213 294,286 218,286 194,213" fill="#0f172a"/>
+            <polygon points="256,110 296,138 256,168 216,138" fill="#1e293b"/>
+            <polygon points="392,212 372,262 318,213 346,168" fill="#1e293b"/>
+            <polygon points="344,368 292,374 294,286 352,306" fill="#1e293b"/>
+            <polygon points="168,368 160,306 218,286 220,374" fill="#1e293b"/>
+            <polygon points="120,212 166,168 194,213 140,262" fill="#1e293b"/>
+            <circle cx="386" cy="126" r="34" fill="#16a34a" stroke="#ffffff" stroke-width="10"/>
+          </svg>
+        `.trim();
+
+        const svgDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(appIconSvg);
+        const faviconEl = document.getElementById("faviconIcon");
+        if (faviconEl) faviconEl.href = svgDataUrl;
+
+        // Generera PNG via Canvas för iOS apple-touch-icon (iOS kräver PNG för hemskärmsikon)
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 180;
+          canvas.height = 180;
+          const ctx = canvas.getContext("2d");
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, 180, 180);
+            const pngUrl = canvas.toDataURL("image/png");
+            const appleIcon = document.getElementById("appleTouchIcon");
+            if (appleIcon) appleIcon.href = pngUrl;
+          };
+          img.src = svgDataUrl;
+        } catch (_) {
+          const appleIcon = document.getElementById("appleTouchIcon");
+          if (appleIcon) appleIcon.href = svgDataUrl;
+        }
+
+        // Skapa och injicera Web App Manifest
+        const manifestObj = {
+          name: "Europatoppen",
+          short_name: "Fotboll Live",
+          description: "Live-resultat och spelschema för europeisk toppfotboll i svensk tid.",
+          start_url: location.href.split("#")[0],
+          scope: "./",
+          display: "standalone",
+          orientation: "portrait",
+          theme_color: "#0f172a",
+          background_color: "#eef2f7",
+          lang: "sv",
+          icons: [
+            {
+              src: svgDataUrl,
+              sizes: "192x192",
+              type: "image/svg+xml",
+              purpose: "any maskable"
+            },
+            {
+              src: svgDataUrl,
+              sizes: "512x512",
+              type: "image/svg+xml",
+              purpose: "any maskable"
+            }
+          ]
+        };
+
+        try {
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const manifestLink = document.getElementById("pwaManifest");
+          if (manifestLink) manifestLink.href = manifestUrl;
+        } catch (_) {
+          const manifestLink = document.getElementById("pwaManifest");
+          if (manifestLink) {
+            manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+          }
+        }
+
+        // Försök registrera en lättviktig Service Worker via Blob URL om miljön stöder det
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+          const swCode = `
+            const CACHE_NAME = "europatoppen-v1";
+            self.addEventListener("install", (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener("activate", (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener("fetch", (e) => {
+              if (e.request.method !== "GET") return;
+              e.respondWith(
+                fetch(e.request)
+                  .then((res) => {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
+                    return res;
+                  })
+                  .catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          try {
+            const swBlob = new Blob([swCode], { type: "application/javascript" });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+          } catch (_) {
+            // Blob SW ignoreras tyst i webbläsare som kräver fysisk SW-fil; localStorage-cache sköter offline
+          }
+        }
+      }
+
+      setupPWA();
+
+      /* =====================================================================
+         2. INSTALLATIONSFLÖDE (Android beforeinstallprompt & iOS Safari Guide)
+         ===================================================================== */
+      let deferredInstallPrompt = null;
+      const isStandalone = () =>
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+
+      const isIOS = () =>
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      const headerInstallBtn = document.getElementById("headerInstallBtn");
+      const installBanner = document.getElementById("installBanner");
+      const bannerInstallBtn = document.getElementById("bannerInstallBtn");
+      const bannerDismissBtn = document.getElementById("bannerDismissBtn");
+      const installModal = document.getElementById("installModal");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const modalOkBtn = document.getElementById("modalOkBtn");
+      const guideSteps = document.getElementById("guideSteps");
+
+      function updateInstallUI() {
+        if (isStandalone()) {
+          headerInstallBtn.classList.add("hidden");
+          installBanner.classList.remove("visible");
+          return;
+        }
+        headerInstallBtn.classList.remove("hidden");
+        const dismissed = sessionStorage.getItem("pwa_banner_dismissed") === "1";
+        if (!dismissed) {
+          installBanner.classList.add("visible");
+        }
+      }
+
+      function openInstallGuide() {
+        if (isIOS()) {
+          guideSteps.innerHTML = `
+            <div class="guide-step">
+              <div class="step-num">1</div>
+              <div>Tryck på <strong>Dela-ikonen</strong> (fyrkanten med en pil uppåt) längst ner eller högst upp i Safari.</div>
+            </div>
+            <div class="guide-step">
+              <div class="step-num">2</div>
+              <div>Skrolla ner i menyn och välj <strong>"Lägg till på hemskärmen"</strong>.</div>
+            </div>
+            <div class="guide-step">
+              <div class="step-num">3</div>
+              <div>Tryck på <strong>"Lägg till"</strong> uppe till höger – appen läggs nu på din hemskärm!</div>
+            </div>
+          `;
+        } else {
+          guideSteps.innerHTML = `
+            <div class="guide-step">
+              <div class="step-num">1</div>
+              <div>Öppna webbläsarens meny (<strong>⋮</strong> uppe till höger i Chrome/Edge).</div>
+            </div>
+            <div class="guide-step">
+              <div class="step-num">2</div>
+              <div>Välj <strong>"Installera app"</strong> eller <strong>"Lägg till på startskärmen"</strong>.</div>
+            </div>
+            <div class="guide-step">
+              <div class="step-num">3</div>
+              <div>Bekräfta installationen så öppnas Europatoppen som en egen app på mobilen.</div>
+            </div>
+          `;
+        }
+        installModal.classList.add("open");
+      }
+
+      async function triggerInstall() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === "accepted") {
+            deferredInstallPrompt = null;
+            installBanner.classList.remove("visible");
+            headerInstallBtn.classList.add("hidden");
+          }
+        } else {
+          openInstallGuide();
+        }
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallUI();
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        installBanner.classList.remove("visible");
+        headerInstallBtn.classList.add("hidden");
+      });
+
+      headerInstallBtn.addEventListener("click", triggerInstall);
+      bannerInstallBtn.addEventListener("click", triggerInstall);
+      bannerDismissBtn.addEventListener("click", () => {
+        sessionStorage.setItem("pwa_banner_dismissed", "1");
+        installBanner.classList.remove("visible");
+      });
+      closeModalBtn.addEventListener("click", () => installModal.classList.remove("open"));
+      modalOkBtn.addEventListener("click", () => installModal.classList.remove("open"));
+      installModal.addEventListener("click", (e) => {
+        if (e.target === installModal) installModal.classList.remove("open");
+      });
+
+      updateInstallUI();
+
+      /* =====================================================================
+         3. MATCHDATA, FAVORITER & OFFLINE-CACHE
+         ===================================================================== */
+      const TIME_ZONE = "Europe/Stockholm";
+      const DAYS = 4;
+      const REFRESH_MS = 60000;
+      const CACHE_KEY = "europatoppen_schedule_cache_v1";
+      const FAV_KEY = "europatoppen_favorites_v1";
+
+      const LEAGUES = [
+        { id: "eng.1", name: "Premier League", flag: "🏴" },
+        { id: "esp.1", name: "La Liga", flag: "🇪🇸" },
+        { id: "ita.1", name: "Serie A", flag: "🇮🇹" },
+        { id: "ger.1", name: "Bundesliga", flag: "🇩🇪" },
+        { id: "fra.1", name: "Ligue 1", flag: "🇫🇷" },
+        { id: "uefa.champions", name: "UEFA Champions League (UCL)", flag: "⭐" }
+      ];
+
+      const $ = id => document.getElementById(id);
+      let dateList = [];
+      let selectedDate = "";
+      let selectedLeague = "Alla";
+      let searchQuery = "";
+      let scheduleData = {};
+      let loading = false;
+      let lastUpdated = null;
+      let favorites = new Set(loadFavorites());
+
+      function loadFavorites() {
+        try {
+          const raw = localStorage.getItem(FAV_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveFavorites() {
+        try {
+          localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+        } catch (_) {}
+      }
+
+      function getMatchKey(match) {
+        return `${match.league}|${match.utcDate}|${match.home}|${match.away}`;
+      }
+
+      function toggleFavorite(match) {
+        const key = getMatchKey(match);
+        if (favorites.has(key)) {
+          favorites.delete(key);
+        } else {
+          favorites.add(key);
+        }
+        saveFavorites();
+        renderAll();
+      }
+
+      function saveScheduleCache(data, timestampIso) {
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({
+            timestamp: timestampIso,
+            data
+          }));
+        } catch (_) {}
+      }
+
+      function loadScheduleCache() {
+        try {
+          const raw = localStorage.getItem(CACHE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function stockholmParts(date) {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit"
+        }).formatToParts(date);
+        return Object.fromEntries(parts.map(p => [p.type, p.value]));
+      }
+
+      function isoDate(date) {
+        const p = stockholmParts(date);
+        return `${p.year}-${p.month}-${p.day}`;
+      }
+
+      function addDays(iso, amount) {
+        const [y, m, d] = iso.split("-").map(Number);
+        const date = new Date(Date.UTC(y, m - 1, d + amount, 12));
+        return isoDate(date);
+      }
+
+      function getDates() {
+        const today = isoDate(new Date());
+        return Array.from({ length: DAYS }, (_, i) => addDays(today, i));
+      }
+
+      function dateToApi(iso) {
+        return iso.replaceAll("-", "");
+      }
+
+      function stockholmTime(value) {
+        return new Intl.DateTimeFormat("sv-SE", {
+          timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit", hour12: false
+        }).format(new Date(value));
+      }
+
+      function longDate(iso) {
+        const [y, m, d] = iso.split("-").map(Number);
+        return new Intl.DateTimeFormat("sv-SE", {
+          timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long", year: "numeric"
+        }).format(new Date(Date.UTC(y, m - 1, d, 12)));
+      }
+
+      function shortDate(iso) {
+        const [y, m, d] = iso.split("-").map(Number);
+        return new Intl.DateTimeFormat("sv-SE", {
+          timeZone: TIME_ZONE, weekday: "short", day: "numeric", month: "short"
+        }).format(new Date(Date.UTC(y, m - 1, d, 12)));
+      }
+
+      function getEventStatus(event) {
+        const type = event.competitions?.[0]?.status?.type || event.status?.type || {};
+        const state = String(type.state || "").toLowerCase();
+        const name = String(type.name || "").toLowerCase();
+        if (name.includes("postpon") || name.includes("cancel") || name.includes("suspend")) return "uppskjuten";
+        if (state === "in" || name.includes("progress") || name.includes("halftime")) return "live";
+        if (type.completed || state === "post" || name.includes("final")) return "slut";
+        return "kommande";
+      }
+
+      function eventToMatch(event, league) {
+        const competition = event.competitions?.[0];
+        const competitors = competition?.competitors || [];
+        const home = competitors.find(t => t.homeAway === "home") || competitors[0];
+        const away = competitors.find(t => t.homeAway === "away") || competitors[1];
+        if (!home || !away || !event.date) return null;
+
+        const homeScore = home.score;
+        const awayScore = away.score;
+        const validScore = homeScore !== undefined && awayScore !== undefined &&
+          homeScore !== null && awayScore !== null &&
+          String(homeScore).trim() !== "" && String(awayScore).trim() !== "";
+
+        return {
+          utcDate: event.date,
+          home: home.team?.displayName || home.team?.name || "Hemmalag",
+          away: away.team?.displayName || away.team?.name || "Bortalag",
+          score: validScore ? `${homeScore} – ${awayScore}` : null,
+          status: getEventStatus(event),
+          league: league.name,
+          flag: league.flag,
+          round: event.week?.number ? `Omgång ${event.week.number}` : ""
+        };
+      }
+
+      async function fetchLeagueDay(league, date) {
+        const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${league.id}/scoreboard?dates=${dateToApi(date)}`;
+        const response = await fetch(url, { method: "GET", cache: "no-store" });
+        if (!response.ok) throw new Error(`${league.name}: HTTP ${response.status}`);
+        const data = await response.json();
+        return (data.events || [])
+          .map(event => eventToMatch(event, league))
+          .filter(Boolean)
+          .filter(match => isoDate(new Date(match.utcDate)) === date);
+      }
+
+      function updateOfflineIndicator() {
+        const badge = $("offlineBadge");
+        if (badge) {
+          badge.style.display = navigator.onLine ? "none" : "inline";
+        }
+      }
+
+      async function loadSchedule() {
+        if (loading) return;
+        loading = true;
+        updateOfflineIndicator();
+
+        const refreshIcon = $("refreshIcon");
+        if (refreshIcon) refreshIcon.classList.add("spinning");
+
+        $("sourceBanner").classList.remove("live-api");
+        $("sourceBannerText").textContent = "Hämtar aktuella matcher och resultat…";
+        $("lastUpdatedText").textContent = "Uppdaterar…";
+
+        try {
+          const requests = [];
+          for (const date of dateList) {
+            for (const league of LEAGUES) {
+              requests.push(fetchLeagueDay(league, date).then(matches => ({ date, league, matches })));
+            }
+          }
+
+          const settled = await Promise.allSettled(requests);
+          const next = Object.fromEntries(dateList.map(date => [date, []]));
+          let successful = 0;
+          let failed = 0;
+
+          for (const item of settled) {
+            if (item.status !== "fulfilled") { failed++; continue; }
+            successful++;
+            const { date, league, matches } = item.value;
+            if (!matches.length) continue;
+            next[date].push({
+              league: league.name,
+              flag: league.flag,
+              round: matches.find(m => m.round)?.round || "",
+              matches: matches.sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
+            });
+          }
+
+          if (successful === 0) {
+            throw new Error("Kunde inte nå ESPN:s matchdata.");
+          }
+
+          scheduleData = next;
+          lastUpdated = new Date();
+          saveScheduleCache(scheduleData, lastUpdated.toISOString());
+
+          $("sourceBanner").classList.add("live-api");
+          $("sourceBannerText").textContent = failed
+            ? `Matchdata hämtad (${failed} av ${requests.length} anrop misslyckades).`
+            : "Live-data ansluten (ESPN). Automatisk uppdatering var 60:e sek.";
+          $("lastUpdatedText").textContent = `Uppdaterad ${stockholmTime(lastUpdated.toISOString())}`;
+          renderAll();
+        } catch (error) {
+          const cached = loadScheduleCache();
+          if (cached && cached.data) {
+            scheduleData = cached.data;
+            const cachedTime = cached.timestamp ? stockholmTime(cached.timestamp) : "tidigare";
+            $("sourceBanner").classList.remove("live-api");
+            $("sourceBannerText").textContent = `Offline-läge: Visar senast sparade spelschema (från kl. ${cachedTime}).`;
+            $("lastUpdatedText").textContent = `Offline-cache (${cachedTime})`;
+          } else {
+            scheduleData = Object.fromEntries(dateList.map(date => [date, []]));
+            $("sourceBanner").classList.remove("live-api");
+            $("sourceBannerText").textContent = `Kunde inte hämta matchdata: ${error.message}`;
+            $("lastUpdatedText").textContent = "Ingen aktuell data";
+          }
+          renderAll();
+        } finally {
+          loading = false;
+          if (refreshIcon) refreshIcon.classList.remove("spinning");
+        }
+      }
+
+      function countFavoritesForDate(date) {
+        const sections = scheduleData[date] || [];
+        let count = 0;
+        for (const sec of sections) {
+          for (const m of sec.matches) {
+            if (favorites.has(getMatchKey(m))) count++;
+          }
+        }
+        return count;
+      }
+
+      function renderDayTabs() {
+        const el = $("dayTabs");
+        el.innerHTML = "";
+        dateList.forEach((date, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "day-tab" + (date === selectedDate ? " active" : "");
+          button.setAttribute("role", "tab");
+          button.setAttribute("aria-selected", String(date === selectedDate));
+          const count = (scheduleData[date] || []).reduce((sum, section) => sum + section.matches.length, 0);
+          const relative = index === 0 ? "Idag" : index === 1 ? "Imorgon" : `Om ${index} dgr`;
+          button.innerHTML = `<span class="day-tab-tag">${relative}</span><span class="day-tab-title">${shortDate(date)}</span><span class="day-tab-sub">${count} matcher</span>`;
+          button.addEventListener("click", () => { selectedDate = date; renderAll(); });
+          el.appendChild(button);
+        });
+      }
+
+      function renderLeagueFilters() {
+        const el = $("leagueFilters");
+        el.innerHTML = "";
+        const favCount = countFavoritesForDate(selectedDate);
+        const favLabel = favCount > 0 ? `⭐ Favoriter (${favCount})` : "⭐ Favoriter";
+
+        const items = [
+          { key: "Alla", label: "Alla" },
+          { key: "Favoriter", label: favLabel },
+          ...LEAGUES.map(l => ({ key: l.name, label: `${l.flag} ${l.name}` }))
+        ];
+
+        items.forEach(item => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "league-btn" + (item.key === selectedLeague ? " active" : "");
+          button.textContent = item.label;
+          button.addEventListener("click", () => { selectedLeague = item.key; renderAll(); });
+          el.appendChild(button);
+        });
+      }
+
+      function renderSchedule() {
+        const now = new Date();
+        $("datumVisning").textContent = longDate(selectedDate);
+        $("klocka").textContent = `Svensk tid: ${stockholmTime(now.toISOString())}`;
+
+        const container = $("schemaContainer");
+        container.innerHTML = "";
+        const query = searchQuery.trim().toLocaleLowerCase("sv-SE");
+
+        const sections = (scheduleData[selectedDate] || [])
+          .filter(section => {
+            if (selectedLeague === "Alla" || selectedLeague === "Favoriter") return true;
+            return section.league === selectedLeague;
+          })
+          .map(section => ({
+            ...section,
+            matches: section.matches.filter(match => {
+              if (selectedLeague === "Favoriter" && !favorites.has(getMatchKey(match))) {
+                return false;
+              }
+              if (!query) return true;
+              return match.home.toLocaleLowerCase("sv-SE").includes(query) ||
+                match.away.toLocaleLowerCase("sv-SE").includes(query);
+            })
+          }))
+          .filter(section => section.matches.length);
+
+        let total = 0, live = 0;
+        for (const section of sections) {
+          const sectionEl = document.createElement("section");
+          sectionEl.className = "liga";
+          const heading = document.createElement("div");
+          heading.className = "liga-rubrik";
+          const flag = document.createElement("span");
+          flag.textContent = section.flag;
+          const leagueName = document.createElement("span");
+          leagueName.textContent = section.league;
+          heading.append(flag, leagueName);
+          if (section.round) {
+            const round = document.createElement("span");
+            round.className = "liga-omgang";
+            round.textContent = section.round;
+            heading.appendChild(round);
+          }
+          sectionEl.appendChild(heading);
+
+          const list = document.createElement("div");
+          list.className = "match-lista";
+          for (const match of section.matches) {
+            total++;
+            const status = match.status;
+            if (status === "live") live++;
+            const isFav = favorites.has(getMatchKey(match));
+
+            const row = document.createElement("div");
+            row.className = `match ${status === "uppskjuten" ? "slut" : status}`;
+
+            const favBtn = document.createElement("button");
+            favBtn.type = "button";
+            favBtn.className = "fav-btn" + (isFav ? " is-fav" : "");
+            favBtn.setAttribute("aria-label", isFav ? "Ta bort från favoriter" : "Lägg till i favoriter");
+            favBtn.setAttribute("aria-pressed", String(isFav));
+            favBtn.textContent = isFav ? "★" : "☆";
+            favBtn.addEventListener("click", () => toggleFavorite(match));
+
+            const time = document.createElement("div");
+            time.className = "tid";
+            time.textContent = stockholmTime(match.utcDate);
+
+            const teams = document.createElement("div");
+            teams.className = "lag";
+            const home = document.createElement("span");
+            home.className = "hemma";
+            home.textContent = match.home;
+            const middle = document.createElement("span");
+            middle.className = match.score && status !== "kommande" ? "resultat" : "vs";
+            middle.textContent = match.score && status !== "kommande" ? match.score : "vs";
+            const away = document.createElement("span");
+            away.className = "borta";
+            away.textContent = match.away;
+            teams.append(home, middle, away);
+
+            const badge = document.createElement("span");
+            badge.className = "status-badge " + (
+              status === "live" ? "live-badge" :
+              status === "slut" ? "slut-badge" : "kommande-badge"
+            );
+            badge.textContent = status === "live" ? "Live" :
+              status === "slut" ? "Slut" :
+              status === "uppskjuten" ? "Inställd" : "Kommande";
+
+            row.append(favBtn, time, teams, badge);
+            list.appendChild(row);
+          }
+          sectionEl.appendChild(list);
+          container.appendChild(sectionEl);
+        }
+
+        if (!total) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          if (selectedLeague === "Favoriter") {
+            empty.textContent = "Inga favoritmatcher denna dag. Tryck på stjärnan (☆) bredvid en match för att bevaka den.";
+          } else if (searchQuery.trim()) {
+            empty.textContent = "Inga matcher hittades för valt datum, liga eller sökord.";
+          } else {
+            empty.textContent = "Inga matcher finns i den valda ligan för detta datum.";
+          }
+          container.appendChild(empty);
+        }
+        $("summaryText").textContent = `${total} matcher${live ? ` · ${live} live nu` : ""}`;
+      }
+
+      function renderAll() {
+        renderDayTabs();
+        renderLeagueFilters();
+        renderSchedule();
+      }
+
+      $("teamSearch").addEventListener("input", event => {
+        searchQuery = event.target.value;
+        renderSchedule();
+      });
+
+      $("refreshBtn").addEventListener("click", () => {
+        loadSchedule();
+      });
+
+      window.addEventListener("online", () => {
+        updateOfflineIndicator();
+        loadSchedule();
+      });
+
+      window.addEventListener("offline", () => {
+        updateOfflineIndicator();
+      });
+
+      // Initiera appen med eventuell sparad cache omedelbart för blixtsnabb start
+      dateList = getDates();
+      selectedDate = dateList[0];
+      const initialCache = loadScheduleCache();
+      if (initialCache && initialCache.data) {
+        scheduleData = initialCache.data;
+      }
+
+      updateOfflineIndicator();
+      renderAll();
+      loadSchedule();
+
+      // Uppdatera klocka var 15:e sekund och hämta ny matchdata var 60:e sekund
+      setInterval(() => {
+        $("klocka").textContent = `Svensk tid: ${stockholmTime(new Date().toISOString())}`;
+      }, 15000);
+
+      setInterval(() => {
+        const refreshedDates = getDates();
+        if (refreshedDates[0] !== dateList[0]) {
+          dateList = refreshedDates;
+          selectedDate = dateList[0];
+        }
+        loadSchedule();
+      }, REFRESH_MS);
+    })();
+  </script>
+</body>
+</html>
